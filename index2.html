@@ -131,6 +131,7 @@
   .ver-btn.disabled:hover{border-color:var(--line);color:var(--text);}
   .ver-btn.none{opacity:.45;}
   .ver-btn.none .tag{color:var(--muted);}
+  .ver-btn .tag.pwd{color:var(--accent);}
 
   .note{margin-top:14px;font-size:13px;color:var(--muted);}
 
@@ -206,20 +207,26 @@
     {key:'resource', label:'资源包下载'}
   ];
 
-  // 版本状态：url=可下载；pending=待上架；none=无
-  // 仅保留一条示范条目，正式资源上架后再替换。
+  // 版本状态：对象={url,pwd} 可下载；pending=待上架；none=无
   var DATA = [
     {
       cat:'软件', type:'sw',
-      name:'示例条目（示范）',
-      desc:'此为展示卡片与版本槽位结构的示范条目，正式工具上架后替换。',
-      versions:{ inst64:'pending', port64:'pending', inst32:'none', port32:'none' }
+      name:'Minecraft 资源提取器',
+      desc:'MC 相关资源提取工具，当前仅提供 Windows ×64 便携版。',
+      versions:{
+        inst64:'none',
+        port64:{ url:'https://wwavc.lanzoue.com/i3Ygm4jbd1qf', pwd:'dnhn' },
+        inst32:'none',
+        port32:'none'
+      }
     }
   ];
 
   function slotCell(slot, state){
-    if(state === 'url'){
-      return '<a class="ver-btn" href="#"><span>' + slot.label + '</span><span class="tag">下载</span></a>';
+    if(state && typeof state === 'object'){
+      return '<a class="ver-btn" href="' + state.url + '" target="_blank" rel="noopener">'
+        + '<span>' + slot.label + '</span>'
+        + '<span class="tag pwd">下载 · 提取码 ' + state.pwd + '</span></a>';
     }
     if(state === 'pending'){
       return '<span class="ver-btn disabled"><span>' + slot.label + '</span><span class="tag">待上架</span></span>';
