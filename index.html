@@ -3,244 +3,670 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="icon" type="image/x-icon" href="assets/MCFactor.ico" />
-<title>MCFactor · 三人小队电脑工具与软件</title>
-<meta name="description" content="MCFactor 三人小队，开发免费实用电脑工具与软件。" />
+<title>MCFactor · 免费电脑工具与 Minecraft 资源</title>
+<meta name="description" content="MCFactor：使用 AI 辅助编写、人工把关打磨，开发免费实用的电脑工具与软件，以及与 Minecraft 相关的资源。" />
+<meta name="theme-color" content="#060910" />
+<link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="assets/favicon.png" />
 <script>
-(function(){try{var t=localStorage.getItem('mcfactor-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+(function(){
+  try{
+    var t = localStorage.getItem('mcfactor-theme');
+    if(t === 'light' || t === 'dark'){ document.documentElement.setAttribute('data-theme', t); }
+  }catch(e){}
+  document.documentElement.classList.add('js');
+})();
 </script>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" />
 <style>
+  /* ============ 设计变量 ============ */
   :root{
-    --bg:#eef3fb;
-    --bg2:#ffffff;
-    --panel:#ffffff;
-    --line:#c7d7ee;
-    --text:#12233d;
-    --muted:#4d6385;
+    --bg:#f3f7fd;
+    --bg-deep:#e9f0fa;
+    --surface:#ffffff;
+    --surface-2:#f7fafe;
+    --line:#dae4f2;
+    --line-strong:#c2d2e7;
+    --text:#0b1727;
+    --muted:#5a6c85;
     --accent:#1f6fe5;
-    --accent-strong:#1759bd;
-    --accent-text:#ffffff;
-    --hero-soft:rgba(31,111,229,.08);
-    --shadow:0 2px 10px rgba(18,35,61,.12);
+    --accent-ink:#1554b8;
+    --accent-soft:rgba(31,111,229,.10);
+    --accent-line:rgba(31,111,229,.34);
+    --mint:#0e9f74;
+    --mint-soft:rgba(14,159,116,.10);
+    --nav-bg:rgba(243,247,253,.86);
+    --shadow:0 20px 44px -30px rgba(11,23,39,.45);
+    --shadow-lg:0 34px 70px -42px rgba(11,23,39,.55);
   }
   [data-theme="dark"]{
-    --bg:#0d1622;
-    --bg2:#12202f;
-    --panel:#162638;
-    --line:#2b4059;
-    --text:#e8f0fa;
-    --muted:#93a9c4;
-    --accent:#3b8bff;
-    --accent-strong:#1f6fe5;
-    --accent-text:#ffffff;
-    --hero-soft:rgba(59,139,255,.1);
-    --shadow:0 2px 10px rgba(0,0,0,.35);
+    --bg:#060910;
+    --bg-deep:#0a0f18;
+    --surface:#0b1220;
+    --surface-2:#0e1727;
+    --line:#1b2839;
+    --line-strong:#2a3c53;
+    --text:#e9f0fa;
+    --muted:#8ea1b9;
+    --accent:#5c93ff;
+    --accent-ink:#8ab2ff;
+    --accent-soft:rgba(92,147,255,.12);
+    --accent-line:rgba(92,147,255,.38);
+    --mint:#34d399;
+    --mint-soft:rgba(52,211,153,.10);
+    --nav-bg:rgba(6,9,16,.86);
+    --shadow:0 22px 48px -32px #000;
+    --shadow-lg:0 40px 80px -46px #000;
   }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  html{scroll-behavior:smooth;}
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;scroll-padding-top:88px;}
   body{
     background:var(--bg);
     color:var(--text);
-    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
-    line-height:1.75;
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;
+    line-height:1.7;
     -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    transition:background-color .35s ease,color .35s ease;
   }
-  .wrap{max-width:1020px;margin:0 auto;padding:0 24px;}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(880px 520px at 84% -10%, var(--accent-soft), transparent 68%),
+      radial-gradient(700px 440px at 4% 2%, var(--mint-soft), transparent 66%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(circle at 1px 1px, var(--line-strong) 1px, transparent 0);
+    background-size:26px 26px;
+    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.85), transparent 62%);
+            mask-image:linear-gradient(180deg, rgba(0,0,0,.85), transparent 62%);
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;}
 
-  /* 顶部导航 */
-  nav{
-    position:sticky;top:0;z-index:20;
-    background:var(--bg2);
-    border-bottom:1px solid var(--line);
+  /* 顶部阅读进度 */
+  .progress{
+    position:fixed;left:0;top:0;height:2px;width:100%;z-index:80;
+    transform:scaleX(0);transform-origin:0 50%;
+    background:linear-gradient(90deg,var(--mint),var(--accent));
+    transition:transform .08s linear;
+  }
+
+  .wrap{max-width:1100px;margin:0 auto;padding:0 26px;position:relative;z-index:1;}
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+
+  /* ============ 导航 ============ */
+  .nav{
+    position:sticky;top:0;z-index:60;
+    background:transparent;
+    border-bottom:1px solid transparent;
+    transition:border-color .3s ease,box-shadow .3s ease,background-color .3s ease;
+  }
+  .nav.scrolled{
+    background:var(--nav-bg);
+    -webkit-backdrop-filter:saturate(160%) blur(16px);
+            backdrop-filter:saturate(160%) blur(16px);
+    border-bottom-color:var(--line);
+    box-shadow:0 14px 30px -26px #000;
   }
   .nav-inner{
-    display:flex;align-items:center;justify-content:space-between;
-    gap:16px;padding:14px 24px;max-width:1020px;margin:0 auto;
+    max-width:1100px;margin:0 auto;padding:0 26px;height:66px;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    transition:height .3s ease;
   }
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:1px;}
-  .brand img{width:32px;height:32px;object-fit:contain;}
-  [data-theme="dark"] .brand img{filter:invert(1);}
-  .nav-links{display:flex;align-items:center;gap:20px;font-size:14px;}
-  .nav-links a{color:var(--muted);text-decoration:none;}
-  .nav-links a:hover{color:var(--text);}
+  .nav.scrolled .nav-inner{height:58px;}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none;}
+  .brand img{width:26px;height:26px;object-fit:contain;transition:transform .5s cubic-bezier(.2,.9,.2,1);}
+  .brand:hover img{transform:rotate(-8deg) scale(1.06);}
+  .brand-name{font-size:15px;font-weight:700;letter-spacing:.02em;}
+  .brand-name em{font-style:normal;color:var(--accent);}
+  .nav-links{display:flex;align-items:center;gap:6px;}
+  .nav-links a{
+    position:relative;padding:8px 11px;border-radius:7px;
+    font-size:13.5px;color:var(--muted);text-decoration:none;
+    transition:color .2s ease,background-color .2s ease;
+  }
+  .nav-links a:hover{color:var(--text);background:var(--accent-soft);}
+  .nav-links a.active{color:var(--accent);}
+  .nav-links a.active::after{
+    content:"";position:absolute;left:11px;right:11px;bottom:2px;height:1.5px;
+    background:var(--accent);border-radius:2px;
+  }
+  .nav-links a.keep{color:var(--accent);}
   .theme-btn{
-    background:var(--panel);color:var(--text);
-    border:1px solid var(--line);padding:7px 14px;
-    font-size:13px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;margin-left:6px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--muted);
+    transition:color .2s,border-color .2s,transform .2s;
   }
-  .theme-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .theme-btn:hover{color:var(--accent);border-color:var(--accent-line);transform:rotate(-12deg);}
+  .theme-btn svg{width:16px;height:16px;}
+  .theme-btn .ico-sun{display:none;}
+  [data-theme="dark"] .theme-btn .ico-sun{display:block;}
+  [data-theme="dark"] .theme-btn .ico-moon{display:none;}
 
-  /* 首屏 */
-  .hero{padding:64px 0 48px;border-bottom:1px solid var(--line);}
-  .hero-logo{width:88px;height:88px;object-fit:contain;margin-bottom:22px;}
-  [data-theme="dark"] .hero-logo{filter:invert(1);}
-  .hero h1{font-size:38px;font-weight:900;letter-spacing:1px;line-height:1.25;}
-  .hero h1 span{color:var(--accent);}
-  .hero-tag{margin-top:14px;color:var(--muted);font-size:16px;max-width:640px;}
-  .hero-meta{margin-top:16px;font-size:13px;color:var(--muted);letter-spacing:.5px;}
-  .hero-actions{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;}
+  /* ============ 主视觉 ============ */
+  .hero{padding:74px 0 44px;position:relative;}
+  .hero-grid{
+    display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);
+    gap:48px;align-items:center;
+  }
+  .kicker{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:22px;
+  }
+  .kicker::before{content:"";width:26px;height:1px;background:var(--accent);}
+  .hero h1{
+    font-size:clamp(34px,5.1vw,58px);line-height:1.12;font-weight:800;
+    letter-spacing:-.02em;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(96deg,var(--accent),var(--mint) 88%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero h1 .thin{display:block;font-size:.38em;font-weight:500;letter-spacing:.06em;color:var(--muted);margin-top:16px;}
+  .hero-tag{
+    margin-top:22px;max-width:37em;color:var(--muted);font-size:15.5px;line-height:1.85;
+  }
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;}
+  .hero-meta{
+    display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:30px;
+    font-size:12.5px;color:var(--muted);
+  }
+  .hero-meta span{display:inline-flex;align-items:center;gap:7px;}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 3px var(--mint-soft);}
 
+  /* 主视觉右侧标志 */
+  .hero-art{position:relative;display:grid;place-items:center;min-height:340px;}
+  .hero-art .ring{
+    position:absolute;width:300px;height:300px;border-radius:50%;
+    border:1px dashed var(--line-strong);opacity:.9;
+    animation:spin 46s linear infinite;
+  }
+  .hero-art .ring.inner{width:222px;height:222px;border-style:solid;border-color:var(--accent-line);opacity:.55;animation-direction:reverse;animation-duration:34s;}
+  .hero-art .glow{
+    position:absolute;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle,var(--accent-soft),transparent 68%);
+    filter:blur(6px);
+    animation:breathe 7s ease-in-out infinite;
+  }
+  .hero-art .mark{
+    position:relative;width:min(228px,58%);object-fit:contain;
+    filter:drop-shadow(0 22px 30px rgba(11,23,39,.18));
+    animation:floaty 7.5s ease-in-out infinite;
+  }
+  .hero-art .cube{
+    position:absolute;width:38px;height:38px;border:1px solid var(--line-strong);
+    border-radius:7px;background:var(--surface);opacity:.85;
+    box-shadow:var(--shadow);
+  }
+  .hero-art .cube.c1{top:12%;left:6%;animation:floaty 9s ease-in-out infinite;}
+  .hero-art .cube.c2{bottom:10%;right:4%;width:26px;height:26px;border-color:var(--accent-line);animation:floaty 11s ease-in-out infinite reverse;}
+
+  .mark-ink{display:block;}
+  .mark-paper{display:none;}
+  [data-theme="dark"] .mark-ink{display:none;}
+  [data-theme="dark"] .mark-paper{display:block;}
+
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @keyframes breathe{0%,100%{opacity:.55;transform:scale(.96);}50%{opacity:1;transform:scale(1.04);}}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-11px);}}
+
+  /* ============ 滚动字幕带 ============ */
+  .ticker{
+    position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    padding:11px 0;background:var(--surface-2);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+            mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  }
+  .ticker-track{display:flex;flex:none;gap:0;width:max-content;animation:slide 34s linear infinite;}
+  .ticker:hover .ticker-track{animation-play-state:paused;}
+  .ticker-track span{
+    padding:0 26px;font-size:11.5px;letter-spacing:.24em;color:var(--muted);
+    text-transform:uppercase;white-space:nowrap;
+  }
+  @keyframes slide{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+  /* ============ 按钮 ============ */
+  .btn{
+    position:relative;display:inline-flex;align-items:center;gap:10px;
+    padding:14px 22px;border-radius:9px;border:1px solid transparent;
+    font-size:14.5px;font-weight:600;letter-spacing:.01em;text-decoration:none;
+    overflow:hidden;cursor:pointer;background:transparent;color:var(--text);
+    transition:transform .22s ease,border-color .22s ease,color .22s ease,background-color .22s ease,box-shadow .22s ease;
+  }
+  .btn svg{width:16px;height:16px;flex:none;transition:transform .25s ease;}
+  .btn:hover{transform:translateY(-2px);}
+  .btn:hover svg.arrow{transform:translateX(3px);}
   .btn-primary{
-    display:inline-flex;align-items:center;gap:10px;
-    background:var(--accent);color:var(--accent-text);
-    font-weight:700;font-size:18px;text-decoration:none;
-    padding:18px 36px;box-shadow:var(--shadow);
-    border:1px solid var(--accent-strong);
+    background:linear-gradient(120deg,var(--accent),var(--accent-ink));
+    color:#fff;box-shadow:0 16px 32px -20px var(--accent);
   }
-  .btn-primary:hover{background:var(--accent-strong);}
-  .btn-ghost{
-    display:inline-flex;align-items:center;gap:8px;
-    color:var(--text);text-decoration:none;font-size:15px;
-    padding:15px 22px;border:1px solid var(--line);
+  .btn-primary:hover{box-shadow:0 20px 40px -18px var(--accent);color:#fff;}
+  .btn-primary::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(112deg,transparent 26%,rgba(255,255,255,.42) 46%,transparent 64%);
+    transform:translateX(-130%);transition:transform .75s ease;
   }
+  .btn-primary:hover::after{transform:translateX(130%);}
+  .btn-ghost{border-color:var(--line-strong);background:var(--surface);}
   .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-sm{padding:10px 16px;font-size:13.5px;border-radius:8px;}
 
-  /* 区块 */
-  section{padding:38px 0;}
-  .sec-title{font-size:22px;font-weight:700;margin-bottom:16px;}
-  .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
+  /* ============ 区块 ============ */
+  .section{padding:74px 0 0;}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px;flex-wrap:wrap;}
+  .sec-kicker{
+    font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);
+    display:flex;align-items:center;gap:9px;margin-bottom:10px;
+  }
+  .sec-kicker i{font-style:normal;color:var(--muted);}
+  .sec-title{font-size:clamp(23px,2.7vw,30px);font-weight:800;letter-spacing:-.01em;}
+  .sec-note{font-size:13px;color:var(--muted);max-width:30em;}
+
+  /* 团队介绍 */
+  .about-card{
+    position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    gap:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .about-card .body{padding:34px 34px 32px;}
+  .about-card .body p{color:var(--muted);font-size:14.8px;line-height:1.95;}
+  .about-card .body p + p{margin-top:14px;}
+  .about-card .side{
+    border-left:1px solid var(--line);background:var(--surface-2);
+    padding:30px 30px;display:grid;grid-template-columns:1fr 1fr;gap:22px 18px;align-content:center;
+  }
+  .fact .k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+  .fact .v{font-size:14.5px;font-weight:600;line-height:1.5;}
+  .fact .v small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px;}
+
+  /* 作品方向 */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:16px;}
   .card{
-    background:var(--panel);border:1px solid var(--line);
-    padding:22px;
+    position:relative;border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    padding:26px 24px 28px;overflow:hidden;
+    transition:transform .3s cubic-bezier(.2,.9,.2,1),border-color .3s,box-shadow .3s;
   }
-  .card h3{font-size:16px;margin-bottom:8px;}
-  .card p{color:var(--muted);font-size:14px;}
-
-  .info-row{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:14px;color:var(--muted);margin-top:16px;}
-  .info-row b{color:var(--text);font-weight:500;}
-
-  /* 免责与版权 */
-  .disclaimer{
-    margin-top:8px;padding:18px 20px;border:1px solid var(--line);
-    border-left:4px solid var(--accent);
-    background:var(--panel);color:var(--muted);font-size:13px;line-height:1.8;
+  .card::before{
+    content:"";position:absolute;left:0;top:0;height:2px;width:100%;
+    background:linear-gradient(90deg,var(--accent),var(--mint));
+    transform:scaleX(0);transform-origin:0 50%;transition:transform .45s ease;
   }
-  .disclaimer b{color:var(--text);}
+  .card:hover{transform:translateY(-5px);border-color:var(--accent-line);box-shadow:var(--shadow-lg);}
+  .card:hover::before{transform:scaleX(1);}
+  .card .ico{
+    width:42px;height:42px;border-radius:10px;display:grid;place-items:center;margin-bottom:18px;
+    background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line);
+  }
+  .card .ico svg{width:21px;height:21px;}
+  .card h3{font-size:16.5px;font-weight:700;margin-bottom:9px;letter-spacing:.01em;}
+  .card p{font-size:13.8px;color:var(--muted);line-height:1.85;}
+  .card .idx{
+    position:absolute;right:18px;top:16px;font-size:11px;letter-spacing:.14em;color:var(--line-strong);
+  }
+
+  /* 下载入口 */
+  .cta-band{
+    position:relative;margin-top:16px;border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(120deg,var(--surface-2),var(--surface) 62%);
+    padding:38px 36px;display:flex;align-items:center;justify-content:space-between;
+    gap:26px;flex-wrap:wrap;overflow:hidden;box-shadow:var(--shadow);
+  }
+  .cta-band::before{
+    content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;
+    background:radial-gradient(circle,var(--accent-soft),transparent 70%);
+  }
+  .cta-band h2{font-size:21px;font-weight:800;letter-spacing:-.01em;}
+  .cta-band p{margin-top:8px;color:var(--muted);font-size:13.8px;max-width:38em;}
+  .cta-actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1;}
+
+  /* 声明 */
+  .notice{
+    margin-top:34px;border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    padding:22px 24px 22px 26px;position:relative;color:var(--muted);font-size:12.8px;line-height:1.9;
+  }
+  .notice::before{
+    content:"";position:absolute;left:0;top:16px;bottom:16px;width:2px;border-radius:2px;
+    background:linear-gradient(180deg,var(--accent),var(--mint));
+  }
+  .notice b{color:var(--text);font-weight:600;}
 
   /* 页脚 */
-  footer{border-top:1px solid var(--line);margin-top:36px;padding:26px 0 38px;}
-  .foot-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;font-size:12.5px;color:var(--muted);}
-  .foot-inner a{color:var(--muted);text-decoration:none;}
-  .foot-inner a:hover{color:var(--text);}
+  .footer{margin-top:70px;border-top:1px solid var(--line);padding:34px 0 46px;background:var(--surface-2);}
+  .foot-top{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;}
+  .foot-brand{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:700;}
+  .foot-brand img{width:22px;height:22px;object-fit:contain;opacity:.85;}
+  .foot-links{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;}
+  .foot-links a{color:var(--muted);text-decoration:none;transition:color .2s;}
+  .foot-links a:hover{color:var(--accent);}
+  .foot-meta{margin-top:18px;font-size:11.8px;color:var(--muted);line-height:1.9;}
 
-  @media (max-width:640px){
-    .hero{padding:40px 0 30px;}
-    .hero h1{font-size:29px;}
-    .nav-links a:not(.keep){display:none;}
+  /* 进场动画 */
+  .js .reveal{opacity:0;transform:translateY(20px);transition:opacity .75s cubic-bezier(.2,.9,.2,1),transform .75s cubic-bezier(.2,.9,.2,1);}
+  .js .reveal.is-in{opacity:1;transform:none;}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important;transition-duration:.01ms !important;}
+    .js .reveal{opacity:1;transform:none;}
+    html{scroll-behavior:auto;}
+  }
+
+  @media (max-width:940px){
+    .hero-grid{grid-template-columns:1fr;gap:26px;}
+    .hero-art{min-height:230px;}
+    .hero-art .ring{width:206px;height:206px;}
+    .hero-art .ring.inner{width:152px;height:152px;}
+    .hero-art .mark{width:min(152px,50%);}
+    .about-card{grid-template-columns:1fr;}
+    .about-card .side{border-left:none;border-top:1px solid var(--line);}
+  }
+  @media (max-width:700px){
     .wrap{padding:0 18px;}
+    .nav-inner{padding:0 18px;height:60px;}
+    .nav-links a:not(.keep):not(.active){display:none;}
+    .hero{padding:46px 0 30px;}
+    .section{padding:52px 0 0;}
+    .about-card .body{padding:26px 22px;}
+    .about-card .side{padding:24px 22px;}
+    .cta-band{padding:28px 22px;}
+    .ticker-track span{padding:0 18px;letter-spacing:.16em;}
   }
 </style>
 </head>
 <body>
 
-<nav>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<nav class="nav" id="nav">
   <div class="nav-inner">
-    <div class="brand">
-      <img src="assets/MCFactor.png" alt="MCFactor 标志" />
-      <span>MCFactor</span>
-    </div>
+    <a class="brand" href="index.html">
+      <img class="mark-ink" src="assets/mark-light.png" alt="MCFactor 标志" />
+      <img class="mark-paper" src="assets/mark-dark.png" alt="MCFactor 标志" />
+      <span class="brand-name">MC<em>Factor</em></span>
+    </a>
     <div class="nav-links">
       <a href="#about">团队介绍</a>
       <a href="#works">作品方向</a>
       <a class="keep" href="index2.html">下载资源</a>
       <a href="https://ifdian.net/a/mcfactor" target="_blank" rel="noopener">爱发电主页</a>
-      <button class="theme-btn" id="theme-toggle" type="button">切换浅色</button>
+      <a href="index3.html">旧版页面</a>
+      <button class="theme-btn" id="theme-toggle" type="button" aria-label="切换明暗主题">
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+      </button>
     </div>
   </div>
 </nav>
 
-<main class="wrap">
+<main>
 
   <header class="hero">
-    <img class="hero-logo" src="assets/MCFactor.png" alt="MCFactor 标志" />
-    <h1>MC<span>Factor</span> 三人小队</h1>
-    <p class="hero-tag">
-      由三名成员组成的独立小队，使用 AI 辅助编写、人工把关打磨，
-      开发免费实用电脑工具与软件，以及与 Minecraft 相关的资源。
-    </p>
-    <div class="hero-actions">
-      <a class="btn-primary" href="index2.html">下载资源</a>
-      <a class="btn-ghost" href="https://ifdian.net/a/mcfactor" target="_blank" rel="noopener">查看爱发电主页</a>
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="kicker mono reveal">MCFactor</div>
+          <h1 class="reveal">
+            MC<span class="grad">Factor</span>
+            <span class="thin">免费实用的电脑工具与 Minecraft 资源</span>
+          </h1>
+          <p class="hero-tag reveal">
+            由三名成员组成的独立小队，使用 AI 辅助编写、人工把关打磨，
+            开发免费实用电脑工具与软件，以及与 Minecraft 相关的资源。
+          </p>
+          <div class="hero-actions reveal">
+            <a class="btn btn-primary" href="index2.html">
+              下载资源
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="https://ifdian.net/a/mcfactor" target="_blank" rel="noopener">
+              查看爱发电主页
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+          </div>
+          <div class="hero-meta reveal">
+            <span><i class="dot"></i>三人开发小队</span>
+            <span class="mono">EST. 2026.12.10</span>
+            <span>免费 · 无捆绑广告</span>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="ring"></div>
+          <div class="ring inner"></div>
+          <div class="glow"></div>
+          <img class="mark mark-ink" src="assets/mark-light.png" alt="" />
+          <img class="mark mark-paper" src="assets/mark-dark.png" alt="" />
+          <div class="cube c1"></div>
+          <div class="cube c2"></div>
+        </div>
+      </div>
     </div>
   </header>
 
-  <section id="about">
-    <h2 class="sec-title">团队介绍</h2>
-    <div class="card">
-      <p>
-        MCFactor 由三名成员组成，各自设备配置与专长不同，按长处分工：
-        核心代码与架构、统筹与验收、文案与用户视角测试。
-        团队先以小工具、小作品跑通完整流程，再逐步扩展作品范围。
-        发布的工具与软件在本网站统一提供下载。
-      </p>
-      <div class="info-row">
-        <span>团队名称：<b>MCFactor</b></span>
-        <span>成立时间：<b>2026 年 12 月 10 日 21 点 46 分</b></span>
-        <span>成员：<b>三人</b></span>
-        <span>作品性质：<b>免费电脑工具与软件、与 Minecraft 相关的资源</b></span>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>免费电脑工具</span><span>·</span><span>Minecraft 相关资源</span><span>·</span><span>AI 辅助编写 / 人工把关</span><span>·</span><span>与 Mojang Studios / Microsoft 无关</span><span>·</span>
+      <span>免费电脑工具</span><span>·</span><span>Minecraft 相关资源</span><span>·</span><span>AI 辅助编写 / 人工把关</span><span>·</span><span>与 Mojang Studios / Microsoft 无关</span><span>·</span>
+    </div>
+  </div>
+
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker mono"><i>01</i> ABOUT</div>
+          <h2 class="sec-title">团队介绍</h2>
+        </div>
+        <p class="sec-note">三名成员按长处分工：核心代码与架构、统筹与验收、文案与用户视角测试。</p>
+      </div>
+
+      <div class="about-card reveal">
+        <div class="body">
+          <p>
+            MCFactor 由三名成员组成，各自设备配置与专长不同，按长处分工：
+            核心代码与架构、统筹与验收、文案与用户视角测试。
+            团队先以小工具、小作品跑通完整流程，再逐步扩展作品范围。
+          </p>
+          <p>
+            发布的工具与软件在本网站统一提供下载，每个作品标注版本号、适用范围与更新说明；
+            界面与文案均经过人工复核后再上线。
+          </p>
+        </div>
+        <div class="side">
+          <div class="fact">
+            <div class="k mono">NAME</div>
+            <div class="v">MCFactor</div>
+          </div>
+          <div class="fact">
+            <div class="k mono">MEMBERS</div>
+            <div class="v">三人</div>
+          </div>
+          <div class="fact">
+            <div class="k mono">FOUNDED</div>
+            <div class="v">2026.12.10<small>21 点 46 分</small></div>
+          </div>
+          <div class="fact">
+            <div class="k mono">WORKS</div>
+            <div class="v">免费工具与软件<small>Minecraft 相关内容</small></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="works">
-    <h2 class="sec-title">作品方向</h2>
-    <div class="card-grid">
-      <div class="card">
-        <h3>免费电脑工具</h3>
-        <p>面向普通用户的轻量小工具与小软件，核心功能免费公开，不捆绑广告。</p>
+  <section class="section" id="works">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker mono"><i>02</i> WORKS</div>
+          <h2 class="sec-title">作品方向</h2>
+        </div>
+        <p class="sec-note">全部作品在本站统一归档，下载页按分类与版本槽位呈现。</p>
       </div>
-      <div class="card">
-        <h3>与 Minecraft 相关的资源</h3>
-        <p>整理与 Minecraft 相关的资源内容，按统一规范分类后在本站提供下载。</p>
-      </div>
-      <div class="card">
-        <h3>版本与更新记录</h3>
-        <p>每个作品标注版本号、适用范围与更新说明，下载页统一归档。</p>
+
+      <div class="cards">
+        <article class="card reveal">
+          <span class="idx mono">01</span>
+          <div class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 7.3v9.4L12 21l8.5-4.3V7.3z"/><path d="M3.5 7.3 12 11.6l8.5-4.3M12 11.6V21"/></svg>
+          </div>
+          <h3>免费电脑工具</h3>
+          <p>面向普通用户的轻量小工具与小软件，核心功能免费公开，不捆绑广告。</p>
+        </article>
+
+        <article class="card reveal">
+          <span class="idx mono">02</span>
+          <div class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8 7.5h7M8 11h5"/></svg>
+          </div>
+          <h3>与 Minecraft 相关的资源</h3>
+          <p>整理与 Minecraft 相关的资源内容，按统一规范分类后在本站提供下载。</p>
+        </article>
+
+        <article class="card reveal">
+          <span class="idx mono">03</span>
+          <div class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/><path d="M5.5 4.5 4 3M18.5 4.5 20 3"/></svg>
+          </div>
+          <h3>版本与更新记录</h3>
+          <p>每个作品标注版本号、适用范围与更新说明，下载页统一归档。</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <section>
-    <div class="disclaimer">
-      <b>版权与归属说明：</b>本网站及其展示的工具与文案为 MCFactor 团队作品。
-      <b>本网站与 Mojang Studios、Microsoft 无任何关联、认可或合作关系。</b>
-      Minecraft 名称及相关商标归 Mojang Studios 与 Microsoft 所有；本团队发布的资源为非官方第三方内容，
-      如涉及权利人权益，请通过站内联系方式沟通处理。
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <div>
+          <h2>去下载页看看</h2>
+          <p>软件按「安装版 / 便携版 ×32 / ×64」四个版本槽位归档，MC 地图与资源包单独分类；暂未发布的版本会明确标注。</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="index2.html">
+            下载资源
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost btn-sm" href="index3.html">查看旧版页面</a>
+        </div>
+      </div>
+
+      <div class="notice reveal">
+        <b>版权与归属说明：</b>本网站及其展示的工具与文案为 MCFactor 团队作品。
+        <b>本网站与 Mojang Studios、Microsoft 无任何关联、认可或合作关系。</b>
+        Minecraft 名称及相关商标归 Mojang Studios 与 Microsoft 所有；本团队发布的资源为非官方第三方内容，
+        如涉及权利人权益，请通过站内联系方式沟通处理。
+      </div>
     </div>
   </section>
 
 </main>
 
-<footer>
-  <div class="wrap foot-inner">
-    <span>© 2026 MCFactor 团队 · 三人小队</span>
-    <span>成立于 2026 年 12 月 10 日 21 点 46 分 · 本站与 Mojang Studios / Microsoft 无关</span>
-    <span><a href="index3.html">查看此网站旧页面</a></span>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <img class="mark-ink" src="assets/mark-light.png" alt="" />
+        <img class="mark-paper" src="assets/mark-dark.png" alt="" />
+        <span>MCFactor 团队</span>
+      </div>
+      <div class="foot-links">
+        <a href="index.html">首页</a>
+        <a href="index2.html">下载资源</a>
+        <a href="https://ifdian.net/a/mcfactor" target="_blank" rel="noopener">爱发电主页</a>
+        <a href="index3.html">查看此网站旧页面</a>
+      </div>
+    </div>
+    <div class="foot-meta">
+      © 2026 MCFactor 团队 · 成立于 2026 年 12 月 10 日 21 点 46 分<br />
+      本站与 Mojang Studios / Microsoft 无关，Minecraft 相关商标归其各自权利人所有。
+    </div>
   </div>
 </footer>
 
 <script>
 (function(){
-  var root=document.documentElement;
-  var saved=localStorage.getItem('mcfactor-theme');
-  if(saved==='light'||saved==='dark'){root.setAttribute('data-theme',saved);}
-  function syncBtn(){
-    var dark=root.getAttribute('data-theme')==='dark';
-    var btn=document.getElementById('theme-toggle');
-    if(btn){btn.textContent=dark?'切换浅色':'切换暗色';}
+  var root = document.documentElement;
+  var nav = document.getElementById('nav');
+  var bar = document.getElementById('progress');
+  var doc = document.documentElement;
+
+  // 主题
+  function syncThemeLabel(){
+    var dark = root.getAttribute('data-theme') === 'dark';
+    var btn = document.getElementById('theme-toggle');
+    if(btn){ btn.setAttribute('aria-label', dark ? '切换到浅色主题' : '切换到深色主题'); }
   }
-  document.addEventListener('DOMContentLoaded',function(){
-    syncBtn();
-    document.getElementById('theme-toggle').addEventListener('click',function(){
-      var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
-      root.setAttribute('data-theme',next);
-      localStorage.setItem('mcfactor-theme',next);
-      syncBtn();
-    });
+  document.getElementById('theme-toggle').addEventListener('click', function(){
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try{ localStorage.setItem('mcfactor-theme', next); }catch(e){}
+    syncThemeLabel();
   });
+
+  // 滚动：导航状态 + 进度条
+  var ticking = false;
+  function onScroll(){
+    var top = window.scrollY || doc.scrollTop;
+    var max = doc.scrollHeight - window.innerHeight;
+    if(nav){ nav.classList.toggle('scrolled', top > 8); }
+    if(bar){ bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(top / max, 1) : 0) + ')'; }
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if(!ticking){ ticking = true; window.requestAnimationFrame(onScroll); }
+  }, {passive:true});
+
+  // 进场动画
+  var items = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          en.target.classList.add('is-in');
+          io.unobserve(en.target);
+        }
+      });
+    }, {threshold:0.12, rootMargin:'0px 0px -8% 0px'});
+    items.forEach(function(el, i){
+      el.style.transitionDelay = Math.min(i * 60, 300) + 'ms';
+      io.observe(el);
+    });
+  }else{
+    items.forEach(function(el){ el.classList.add('is-in'); });
+  }
+
+  // 兜底：某些环境下（极端慢/无 IO 回调）保证首屏内容一定会显示
+  setTimeout(function(){
+    [].forEach.call(items, function(el){
+      var r = el.getBoundingClientRect();
+      if(r.top < window.innerHeight && r.bottom > 0){ el.classList.add('is-in'); }
+    });
+  }, 1200);
+
+  // 导航高亮（滚动到对应区块时点亮）
+  var spyLinks = [].slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+  if(spyLinks.length && 'IntersectionObserver' in window){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var id = '#' + en.target.id;
+        spyLinks.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === id); });
+      });
+    }, {rootMargin:'-46% 0px -46% 0px'});
+    spyLinks.forEach(function(a){
+      var target = document.querySelector(a.getAttribute('href'));
+      if(target) spy.observe(target);
+    });
+  }
+
+  syncThemeLabel();
+  onScroll();
 })();
 </script>
-
 </body>
 </html>

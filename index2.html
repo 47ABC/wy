@@ -3,168 +3,308 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="icon" type="image/x-icon" href="assets/MCFactor.ico" />
 <title>下载资源 · MCFactor</title>
-<meta name="description" content="MCFactor 团队软件与 Minecraft 相关资源下载页。" />
+<meta name="description" content="MCFactor 团队软件与 Minecraft 相关资源下载页：按软件、MC 地图分类，标注版本号与发布状态。" />
+<meta name="theme-color" content="#060910" />
+<link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="assets/favicon.png" />
 <script>
-(function(){try{var t=localStorage.getItem('mcfactor-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+(function(){
+  try{
+    var t = localStorage.getItem('mcfactor-theme');
+    if(t === 'light' || t === 'dark'){ document.documentElement.setAttribute('data-theme', t); }
+  }catch(e){}
+  document.documentElement.classList.add('js');
+})();
 </script>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" />
 <style>
   :root{
-    --bg:#eef3fb;
-    --bg2:#ffffff;
-    --panel:#ffffff;
-    --line:#c7d7ee;
-    --text:#12233d;
-    --muted:#4d6385;
+    --bg:#f3f7fd;
+    --bg-deep:#e9f0fa;
+    --surface:#ffffff;
+    --surface-2:#f7fafe;
+    --line:#dae4f2;
+    --line-strong:#c2d2e7;
+    --text:#0b1727;
+    --muted:#5a6c85;
     --accent:#1f6fe5;
-    --accent-strong:#1759bd;
-    --accent-text:#ffffff;
-    --shadow:0 2px 10px rgba(18,35,61,.12);
+    --accent-ink:#1554b8;
+    --accent-soft:rgba(31,111,229,.10);
+    --accent-line:rgba(31,111,229,.34);
+    --mint:#0e9f74;
+    --mint-soft:rgba(14,159,116,.10);
+    --nav-bg:rgba(243,247,253,.86);
+    --shadow:0 20px 44px -30px rgba(11,23,39,.45);
+    --shadow-lg:0 34px 70px -42px rgba(11,23,39,.55);
   }
   [data-theme="dark"]{
-    --bg:#0d1622;
-    --bg2:#12202f;
-    --panel:#162638;
-    --line:#2b4059;
-    --text:#e8f0fa;
-    --muted:#93a9c4;
-    --accent:#3b8bff;
-    --accent-strong:#1f6fe5;
-    --accent-text:#ffffff;
-    --shadow:0 2px 10px rgba(0,0,0,.35);
+    --bg:#060910;
+    --bg-deep:#0a0f18;
+    --surface:#0b1220;
+    --surface-2:#0e1727;
+    --line:#1b2839;
+    --line-strong:#2a3c53;
+    --text:#e9f0fa;
+    --muted:#8ea1b9;
+    --accent:#5c93ff;
+    --accent-ink:#8ab2ff;
+    --accent-soft:rgba(92,147,255,.12);
+    --accent-line:rgba(92,147,255,.38);
+    --mint:#34d399;
+    --mint-soft:rgba(52,211,153,.10);
+    --nav-bg:rgba(6,9,16,.86);
+    --shadow:0 22px 48px -32px #000;
+    --shadow-lg:0 40px 80px -46px #000;
   }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  html{scroll-behavior:smooth;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;scroll-padding-top:88px;}
   body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
-    line-height:1.75;
-    -webkit-font-smoothing:antialiased;
+    background:var(--bg);color:var(--text);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+    transition:background-color .35s ease,color .35s ease;
   }
-  .wrap{max-width:1020px;margin:0 auto;padding:0 24px;}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(880px 520px at 84% -10%, var(--accent-soft), transparent 68%),
+      radial-gradient(700px 440px at 4% 2%, var(--mint-soft), transparent 66%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(circle at 1px 1px, var(--line-strong) 1px, transparent 0);
+    background-size:26px 26px;
+    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.85), transparent 62%);
+            mask-image:linear-gradient(180deg, rgba(0,0,0,.85), transparent 62%);
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 26px;position:relative;z-index:1;}
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
 
-  /* 顶部导航 */
-  nav{
-    position:sticky;top:0;z-index:20;
-    background:var(--bg2);
-    border-bottom:1px solid var(--line);
+  .progress{
+    position:fixed;left:0;top:0;height:2px;width:100%;z-index:80;
+    transform:scaleX(0);transform-origin:0 50%;
+    background:linear-gradient(90deg,var(--mint),var(--accent));
+    transition:transform .08s linear;
+  }
+
+  /* 导航 */
+  .nav{
+    position:sticky;top:0;z-index:60;background:transparent;
+    border-bottom:1px solid transparent;
+    transition:border-color .3s ease,box-shadow .3s ease,background-color .3s ease;
+  }
+  .nav.scrolled{
+    background:var(--nav-bg);
+    -webkit-backdrop-filter:saturate(160%) blur(16px);backdrop-filter:saturate(160%) blur(16px);
+    border-bottom-color:var(--line);
+    box-shadow:0 14px 30px -26px #000;
   }
   .nav-inner{
-    display:flex;align-items:center;justify-content:space-between;
-    gap:16px;padding:14px 24px;max-width:1020px;margin:0 auto;
+    max-width:1100px;margin:0 auto;padding:0 26px;height:66px;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    transition:height .3s ease;
   }
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:1px;}
-  .brand img{width:32px;height:32px;object-fit:contain;}
-  [data-theme="dark"] .brand img{filter:invert(1);}
-  .nav-links{display:flex;align-items:center;gap:20px;font-size:14px;}
-  .nav-links a{color:var(--muted);text-decoration:none;}
-  .nav-links a:hover{color:var(--text);}
-  .nav-links a.active{color:var(--accent);font-weight:700;}
+  .nav.scrolled .nav-inner{height:58px;}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none;}
+  .brand img{width:26px;height:26px;object-fit:contain;transition:transform .5s cubic-bezier(.2,.9,.2,1);}
+  .brand:hover img{transform:rotate(-8deg) scale(1.06);}
+  .brand-name{font-size:15px;font-weight:700;letter-spacing:.02em;}
+  .brand-name em{font-style:normal;color:var(--accent);}
+  .nav-links{display:flex;align-items:center;gap:6px;}
+  .nav-links a{
+    position:relative;padding:8px 11px;border-radius:7px;font-size:13.5px;
+    color:var(--muted);text-decoration:none;transition:color .2s ease,background-color .2s ease;
+  }
+  .nav-links a:hover{color:var(--text);background:var(--accent-soft);}
+  .nav-links a.active{color:var(--accent);}
+  .nav-links a.active::after{
+    content:"";position:absolute;left:11px;right:11px;bottom:2px;height:1.5px;
+    background:var(--accent);border-radius:2px;
+  }
   .theme-btn{
-    background:var(--panel);color:var(--text);
-    border:1px solid var(--line);padding:7px 14px;
-    font-size:13px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;margin-left:6px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--muted);
+    transition:color .2s,border-color .2s,transform .2s;
   }
-  .theme-btn:hover{border-color:var(--accent);color:var(--accent);}
-  .home-btn{
-    background:var(--accent);color:var(--accent-text);
-    border:1px solid var(--accent);padding:7px 14px;
-    font-size:13px;text-decoration:none;
-  }
-  .home-btn:hover{background:var(--accent-strong);border-color:var(--accent-strong);}
+  .theme-btn:hover{color:var(--accent);border-color:var(--accent-line);transform:rotate(-12deg);}
+  .theme-btn svg{width:16px;height:16px;}
+  .theme-btn .ico-sun{display:none;}
+  [data-theme="dark"] .theme-btn .ico-sun{display:block;}
+  [data-theme="dark"] .theme-btn .ico-moon{display:none;}
 
-  /* 分类快捷跳转 */
-  .jump-bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0;}
-  .jump-btn{
-    background:var(--panel);color:var(--text);
-    border:1px solid var(--line);padding:9px 16px;
-    font-size:13px;cursor:pointer;text-decoration:none;
-  }
-  .jump-btn:hover{border-color:var(--accent);color:var(--accent);}
-  .cat{scroll-margin-top:84px;}
-  .empty{
-    border:1px solid var(--line);background:var(--panel);
-    color:var(--muted);padding:26px 20px;text-align:center;font-size:14px;
-  }
+  .mark-ink{display:block;}
+  .mark-paper{display:none;}
+  [data-theme="dark"] .mark-ink{display:none;}
+  [data-theme="dark"] .mark-paper{display:block;}
 
   /* 页头 */
-  .page-head{padding:48px 0 24px;}
-  .page-head h1{font-size:32px;font-weight:900;letter-spacing:1px;}
-  .page-head p{margin-top:10px;color:var(--muted);font-size:15px;max-width:620px;}
+  .page-head{padding:64px 0 8px;}
+  .kicker{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;
+  }
+  .kicker::before{content:"";width:26px;height:1px;background:var(--accent);}
+  .page-head h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-.02em;line-height:1.15;}
+  .page-head h1 em{font-style:normal;background:linear-gradient(96deg,var(--accent),var(--mint) 88%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .page-head .lead{margin-top:16px;max-width:42em;color:var(--muted);font-size:14.5px;line-height:1.9;}
+
+  /* 工具条 */
+  .toolbar{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    margin-top:30px;padding-bottom:22px;border-bottom:1px solid var(--line);
+  }
+  .jump{display:flex;gap:8px;flex-wrap:wrap;}
+  .jump a{
+    display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:8px;
+    border:1px solid var(--line);background:var(--surface);color:var(--muted);
+    font-size:13px;text-decoration:none;transition:.22s;
+  }
+  .jump a:hover{border-color:var(--accent-line);color:var(--accent);transform:translateY(-1px);}
+  .jump a .count{
+    font-size:11px;padding:1px 6px;border-radius:5px;background:var(--accent-soft);color:var(--accent);
+  }
+  .search{
+    margin-left:auto;position:relative;display:flex;align-items:center;
+  }
+  .search svg{position:absolute;left:12px;width:15px;height:15px;color:var(--muted);pointer-events:none;}
+  .search input{
+    width:230px;padding:10px 12px 10px 34px;border-radius:8px;
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    font-size:13px;font-family:inherit;outline:none;transition:.22s;
+  }
+  .search input::placeholder{color:var(--muted);opacity:.75;}
+  .search input:focus{border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft);}
 
   /* 分类 */
-  .cat{margin-top:28px;}
-  .cat-title{font-size:20px;font-weight:700;margin-bottom:16px;padding-left:12px;border-left:4px solid var(--accent);}
-
-  /* 条目双列网格 */
-  .item-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start;}
-  /* 手风琴条目 */
-  .dl-item{background:var(--panel);border:1px solid var(--line);margin-bottom:0;}
-  .dl-item-header{
-    display:flex;align-items:center;justify-content:space-between;gap:16px;
-    padding:18px 20px;cursor:pointer;user-select:none;
+  .cat{padding-top:44px;scroll-margin-top:86px;}
+  .cat-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;}
+  .cat-head h2{font-size:19px;font-weight:700;letter-spacing:.01em;}
+  .cat-head .badge{
+    font-size:11px;letter-spacing:.12em;color:var(--muted);
+    border:1px solid var(--line);border-radius:5px;padding:2px 7px;
   }
-  .dl-item-header .meta{display:flex;flex-direction:column;gap:4px;}
-  .dl-item-header .name{font-size:16px;font-weight:700;}
-  .dl-item-header .desc{font-size:13px;color:var(--muted);}
+  .cat-head .bar{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);}
+
+  .item-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;align-items:start;}
+
+  .dl-item{
+    border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    overflow:hidden;transition:border-color .25s,box-shadow .25s,transform .25s;
+    animation:cardIn .52s cubic-bezier(.2,.9,.2,1) both;
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+  .dl-item:hover{border-color:var(--accent-line);box-shadow:var(--shadow);}
+  .dl-head{
+    display:flex;align-items:center;gap:14px;padding:18px 20px;cursor:pointer;user-select:none;
+  }
+  .dl-ico{
+    width:38px;height:38px;flex:none;border-radius:9px;display:grid;place-items:center;
+    background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+  }
+  .dl-ico svg{width:19px;height:19px;}
+  .dl-meta{min-width:0;flex:1;}
+  .dl-name{font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .dl-desc{font-size:12.8px;color:var(--muted);margin-top:3px;line-height:1.7;}
+  .tagline{font-size:11px;font-weight:500;padding:1px 7px;border-radius:5px;letter-spacing:.06em;}
+  .tagline.t-pending{background:var(--accent-soft);color:var(--accent);}
+  .tagline.t-live{background:var(--mint-soft);color:var(--mint);}
   .arrow{
-    flex:none;width:26px;height:26px;display:flex;align-items:center;justify-content:center;
-    color:var(--muted);border:1px solid var(--line);font-size:15px;
-    transition:transform .2s ease;
+    flex:none;width:26px;height:26px;border-radius:7px;border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--muted);font-size:13px;
+    transition:transform .28s ease,color .28s,border-color .28s;
   }
-  .dl-item.open .arrow{transform:rotate(90deg);color:var(--accent);border-color:var(--accent);}
+  .dl-item.open .arrow{transform:rotate(90deg);color:var(--accent);border-color:var(--accent-line);}
 
-  .dl-panel{display:none;border-top:1px solid var(--line);padding:18px 20px;}
+  .dl-panel{display:none;border-top:1px solid var(--line);padding:16px 20px 20px;background:var(--surface-2);}
   .dl-item.open .dl-panel{display:block;}
+  .slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
 
-  .ver-grid{display:grid;grid-template-columns:1fr;gap:12px;}
-  .ver-btn{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
-    border:1px solid var(--line);background:var(--bg);color:var(--text);
-    padding:13px 16px;text-decoration:none;font-size:14px;
+  .slot{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border:1px solid var(--line);border-radius:8px;background:var(--surface);
+    padding:11px 14px;font-size:13px;color:var(--text);text-decoration:none;
+    transition:.2s;
   }
-  .ver-btn:hover{border-color:var(--accent);color:var(--accent);}
-  .ver-btn .tag{font-size:12px;color:var(--muted);}
-  .ver-btn.disabled{opacity:.55;cursor:not-allowed;}
-  .ver-btn.disabled:hover{border-color:var(--line);color:var(--text);}
-  .ver-btn.none{opacity:.45;}
-  .ver-btn.none .tag{color:var(--muted);}
-  .ver-btn .tag.pwd{color:var(--accent);}
+  a.slot:hover{border-color:var(--accent);color:var(--accent);transform:translateX(2px);}
+  .slot .s-label{display:flex;align-items:center;gap:9px;}
+  .slot .s-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.6;}
+  a.slot .s-dot{background:var(--mint);opacity:1;box-shadow:0 0 0 3px var(--mint-soft);}
+  .slot .s-state{font-size:11.5px;letter-spacing:.06em;color:var(--muted);}
+  .slot.pending{opacity:.72;}
+  .slot.none{opacity:.42;}
+  .slot.none .s-state{letter-spacing:.14em;}
 
-  .note{margin-top:14px;font-size:13px;color:var(--muted);}
+  .empty{
+    border:1px dashed var(--line-strong);border-radius:12px;background:var(--surface-2);
+    padding:34px 22px;text-align:center;color:var(--muted);font-size:13.5px;
+  }
+  .empty b{display:block;color:var(--text);font-size:14.5px;margin-bottom:6px;font-weight:600;}
+
+  .note{
+    margin-top:38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    padding:20px 22px 20px 24px;position:relative;color:var(--muted);font-size:12.8px;line-height:1.9;
+  }
+  .note::before{
+    content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;border-radius:2px;
+    background:linear-gradient(180deg,var(--accent),var(--mint));
+  }
+  .note b{color:var(--text);font-weight:600;}
 
   /* 页脚 */
-  footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 38px;}
-  .foot-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;font-size:12.5px;color:var(--muted);}
-  .foot-inner a{color:var(--muted);text-decoration:none;}
-  .foot-inner a:hover{color:var(--text);}
+  .footer{margin-top:64px;border-top:1px solid var(--line);padding:34px 0 46px;background:var(--surface-2);}
+  .foot-top{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;}
+  .foot-brand{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:700;}
+  .foot-brand img{width:22px;height:22px;object-fit:contain;opacity:.85;}
+  .foot-links{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;}
+  .foot-links a{color:var(--muted);text-decoration:none;transition:color .2s;}
+  .foot-links a:hover{color:var(--accent);}
+  .foot-meta{margin-top:18px;font-size:11.8px;color:var(--muted);line-height:1.9;}
 
-  @media (max-width:640px){
-    .page-head{padding:32px 0 18px;}
-    .page-head h1{font-size:26px;}
-    .nav-links a:not(.keep){display:none;}
+  .js .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.9,.2,1),transform .7s cubic-bezier(.2,.9,.2,1);}
+  .js .reveal.is-in{opacity:1;transform:none;}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important;transition-duration:.01ms !important;}
+    .js .reveal{opacity:1;transform:none;}
+    html{scroll-behavior:auto;}
+  }
+  @media (max-width:700px){
     .wrap{padding:0 18px;}
+    .nav-inner{padding:0 18px;height:60px;}
+    .nav-links a:not(.active):not(.keep){display:none;}
+    .page-head{padding:44px 0 0;}
+    .search{margin-left:0;width:100%;}
+    .search input{width:100%;}
+    .item-grid{grid-template-columns:1fr;}
+    .slot-grid{grid-template-columns:1fr;}
+    .footer{margin-top:46px;}
   }
 </style>
 </head>
 <body>
 
-<nav>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<nav class="nav" id="nav">
   <div class="nav-inner">
-    <div class="brand">
-      <img src="assets/MCFactor.png" alt="MCFactor 标志" />
-      <span>MCFactor</span>
-    </div>
+    <a class="brand" href="index.html">
+      <img class="mark-ink" src="assets/mark-light.png" alt="MCFactor 标志" />
+      <img class="mark-paper" src="assets/mark-dark.png" alt="MCFactor 标志" />
+      <span class="brand-name">MC<em>Factor</em></span>
+    </a>
     <div class="nav-links">
-      <a class="home-btn" href="index.html">回到首页</a>
+      <a href="index.html">首页</a>
       <a href="index.html#about">团队介绍</a>
-      <a href="index.html#works">作品方向</a>
-      <a class="keep active" href="index2.html">下载资源</a>
+      <a class="active" href="index2.html">下载资源</a>
       <a href="https://ifdian.net/a/mcfactor" target="_blank" rel="noopener">爱发电主页</a>
-      <button class="theme-btn" id="theme-toggle" type="button">切换浅色</button>
+      <a class="keep" href="index3.html">旧版页面</a>
+      <button class="theme-btn" id="theme-toggle" type="button" aria-label="切换明暗主题">
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+      </button>
     </div>
   </div>
 </nav>
@@ -172,131 +312,236 @@
 <main class="wrap">
 
   <header class="page-head">
-    <h1>下载资源</h1>
-    <p>下列条目按软件与 MC 地图分类。点击条目右侧箭头展开，查看各版本；不提供的版本统一显示“无”，待上架的版本标注“待上架”。</p>
-    <div class="jump-bar">
-      <a class="jump-btn" href="#cat-software">软件分类</a>
-      <a class="jump-btn" href="#cat-map">MC 地图分类</a>
+    <div class="kicker mono reveal">Download / Index</div>
+    <h1 class="reveal">下载<em>资源</em></h1>
+    <p class="lead reveal">
+      下列条目按「软件」与「MC 地图」两类归档。点击条目展开查看各版本槽位；
+      标注「待上架」表示版本已规划、文件尚未发布，标注「无」表示该版本不提供。
+    </p>
+    <div class="toolbar reveal">
+      <div class="jump">
+        <a href="#cat-software">软件 <span class="count" id="count-software">0</span></a>
+        <a href="#cat-map">MC 地图 <span class="count" id="count-map">0</span></a>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="q" type="search" placeholder="搜索资源名称或说明" autocomplete="off" />
+      </label>
     </div>
   </header>
 
-  <section id="list"></section>
+  <div id="list"></div>
 
-  <p class="note">说明：每个版本槽位固定显示；标注“无”表示该版本不提供，“待上架”表示版本存在但文件尚未发布。</p>
+  <div class="note reveal">
+    <b>下载说明：</b>软件类固定四个版本槽位（安装版 / 便携版 × Windows ×64 / ×32），MC 地图类固定两个槽位（地图存档 / 资源包）。
+    每个槽位都保留展示，便于对照；文件发布后槽位会切换为可点击的下载链接，并补充校验值与更新记录。
+  </div>
 
 </main>
 
-<footer>
-  <div class="wrap foot-inner">
-    <span>© 2026 MCFactor 团队 · 三人小队</span>
-    <span>成立于 2026 年 12 月 10 日 21 点 46 分 · 本站与 Mojang Studios / Microsoft 无关</span>
-    <span><a href="index3.html">查看此网站旧页面</a></span>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <img class="mark-ink" src="assets/mark-light.png" alt="" />
+        <img class="mark-paper" src="assets/mark-dark.png" alt="" />
+        <span>MCFactor 团队</span>
+      </div>
+      <div class="foot-links">
+        <a href="index.html">首页</a>
+        <a href="index2.html">下载资源</a>
+        <a href="https://ifdian.net/a/mcfactor" target="_blank" rel="noopener">爱发电主页</a>
+        <a href="index3.html">查看此网站旧页面</a>
+      </div>
+    </div>
+    <div class="foot-meta">
+      © 2026 MCFactor 团队 · 成立于 2026 年 12 月 10 日 21 点 46 分<br />
+      本站与 Mojang Studios / Microsoft 无关，Minecraft 相关商标归其各自权利人所有。
+    </div>
   </div>
 </footer>
 
 <script>
 (function(){
-  // 版本槽位定义
+  var root = document.documentElement;
+  var nav = document.getElementById('nav');
+  var bar = document.getElementById('progress');
+  var doc = document.documentElement;
+
+  /* ---------- 数据 ---------- */
   var SW_SLOTS = [
-    {key:'inst64', label:'安装版 Windows ×64'},
-    {key:'port64', label:'便携版 Windows ×64'},
-    {key:'inst32', label:'安装版 Windows ×32'},
-    {key:'port32', label:'便携版 Windows ×32'}
+    {key:'inst64', label:'安装版 · Windows ×64'},
+    {key:'port64', label:'便携版 · Windows ×64'},
+    {key:'inst32', label:'安装版 · Windows ×32'},
+    {key:'port32', label:'便携版 · Windows ×32'}
   ];
   var MAP_SLOTS = [
-    {key:'archive', label:'地图存档下载'},
+    {key:'archive',  label:'地图存档下载'},
     {key:'resource', label:'资源包下载'}
   ];
+  var CATS = [
+    {id:'cat-software', name:'软件',       type:'sw',  countId:'count-software', icon:'cube'},
+    {id:'cat-map',      name:'MC 地图',    type:'map', countId:'count-map',      icon:'book'}
+  ];
 
-  // 版本状态：对象={url,pwd} 可下载；pending=待上架；none=无
+  // versions: 字符串 url = 可下载；'pending' = 待上架；'none' = 无
   var DATA = [
     {
-      cat:'软件', type:'sw',
-      name:'Minecraft 资源提取器',
-      desc:'MC 相关资源提取工具，当前仅提供 Windows ×64 便携版。',
-      versions:{
-        inst64:'none',
-        port64:{ url:'https://wwavc.lanzoue.com/i3Ygm4jbd1qf', pwd:'dnhn' },
-        inst32:'none',
-        port32:'none'
-      }
+      cat:'软件',
+      name:'示例条目（占位）',
+      desc:'用于展示卡片与版本槽位的结构，正式工具上架后替换本条。',
+      versions:{ inst64:'pending', port64:'pending', inst32:'none', port32:'none' }
     }
   ];
 
-  function slotCell(slot, state){
-    if(state && typeof state === 'object'){
-      return '<a class="ver-btn" href="' + state.url + '" target="_blank" rel="noopener">'
-        + '<span>' + slot.label + '</span>'
-        + '<span class="tag pwd">下载 · 提取码 ' + state.pwd + '</span></a>';
+  var ICONS = {
+    cube:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 7.3v9.4L12 21l8.5-4.3V7.3z"/><path d="M3.5 7.3 12 11.6l8.5-4.3M12 11.6V21"/></svg>',
+    book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8 7.5h7M8 11h5"/></svg>'
+  };
+
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];
+    });
+  }
+
+  function slotRow(slot, state){
+    if(state === 'url' || (typeof state === 'string' && state.indexOf('http') === 0)){
+      var href = state === 'url' ? '#' : state;
+      return '<a class="slot" href="' + esc(href) + '">' +
+        '<span class="s-label"><i class="s-dot"></i>' + esc(slot.label) + '</span>' +
+        '<span class="s-state">下载</span></a>';
     }
     if(state === 'pending'){
-      return '<span class="ver-btn disabled"><span>' + slot.label + '</span><span class="tag">待上架</span></span>';
+      return '<span class="slot pending">' +
+        '<span class="s-label"><i class="s-dot"></i>' + esc(slot.label) + '</span>' +
+        '<span class="s-state">待上架</span></span>';
     }
-    return '<span class="ver-btn none"><span>' + slot.label + '</span><span class="tag">无</span></span>';
+    return '<span class="slot none">' +
+      '<span class="s-label"><i class="s-dot"></i>' + esc(slot.label) + '</span>' +
+      '<span class="s-state">无</span></span>';
   }
 
-  function renderItem(item){
-    var slots = item.type === 'map' ? MAP_SLOTS : SW_SLOTS;
-    var cells = slots.map(function(s){
-      return slotCell(s, item.versions[s.key] || 'none');
-    }).join('');
-    return '' +
-    '<div class="dl-item">' +
-      '<div class="dl-item-header">' +
-        '<div class="meta">' +
-          '<span class="name">' + item.name + '</span>' +
-          '<span class="desc">' + item.desc + '</span>' +
+  function itemHTML(item, cat, idx){
+    var slots = cat.type === 'map' ? MAP_SLOTS : SW_SLOTS;
+    var rows = slots.map(function(s){ return slotRow(s, item.versions[s.key] || 'none'); }).join('');
+    var states = Object.keys(item.versions).map(function(k){ return item.versions[k]; });
+    var live = states.some(function(v){ return v === 'url' || (typeof v === 'string' && v.indexOf('http') === 0); });
+    var tag = live
+      ? '<span class="tagline t-live">已发布</span>'
+      : '<span class="tagline t-pending">待上架</span>';
+    var anim = (typeof idx === 'number' && idx >= 0)
+      ? ' style="animation-delay:' + (idx * 70) + 'ms"'
+      : ' style="animation:none"';
+    return '<article class="dl-item"' + anim + '>' +
+      '<div class="dl-head">' +
+        '<div class="dl-ico">' + (ICONS[cat.icon] || ICONS.cube) + '</div>' +
+        '<div class="dl-meta">' +
+          '<div class="dl-name">' + esc(item.name) + tag + '</div>' +
+          '<div class="dl-desc">' + esc(item.desc) + '</div>' +
         '</div>' +
-        '<span class="arrow">›</span>' +
+        '<div class="arrow">›</div>' +
       '</div>' +
-      '<div class="dl-panel"><div class="ver-grid">' + cells + '</div></div>' +
-    '</div>';
+      '<div class="dl-panel"><div class="slot-grid">' + rows + '</div></div>' +
+    '</article>';
   }
 
-  function render(){
-    var cats = [
-      {name:'软件', id:'cat-software'},
-      {name:'MC 地图', id:'cat-map'}
-    ];
+  var firstRender = true;
+
+  function render(keyword){
+    var kw = (keyword || '').trim().toLowerCase();
     var html = '';
-    cats.forEach(function(c){
-      var items = DATA.filter(function(i){return i.cat === c.name;});
-      html += '<section class="cat" id="' + c.id + '"><h2 class="cat-title">' + c.name + '</h2>';
+    CATS.forEach(function(cat){
+      var items = DATA.filter(function(i){
+        if(i.cat !== cat.name) return false;
+        if(!kw) return true;
+        return (i.name + ' ' + i.desc).toLowerCase().indexOf(kw) >= 0;
+      });
+      var counter = document.getElementById(cat.countId);
+      if(counter){ counter.textContent = items.length; }
+
+      html += '<section class="cat" id="' + cat.id + '">' +
+        '<div class="cat-head"><h2>' + cat.name + '</h2>' +
+        '<span class="badge mono">' + items.length + ' 项</span><span class="bar"></span></div>';
+
       if(items.length){
-        html += '<div class="item-grid">' + items.map(renderItem).join('') + '</div>';
+        html += '<div class="item-grid">' + items.map(function(i, k){ return itemHTML(i, cat, firstRender ? k : -1); }).join('') + '</div>';
       }else{
-        html += '<div class="empty">无</div>';
+        html += '<div class="empty"><b>' + (kw ? '没有匹配的条目' : '该分类暂无条目') + '</b>' +
+          (kw ? '换个关键词试试，或清空搜索框。' : '资源整理完成后会在这里按版本槽位展示。') + '</div>';
       }
       html += '</section>';
     });
     document.getElementById('list').innerHTML = html;
-    document.querySelectorAll('.dl-item-header').forEach(function(h){
-      h.addEventListener('click',function(){
+
+    document.querySelectorAll('.dl-head').forEach(function(h){
+      h.addEventListener('click', function(){
         h.parentElement.classList.toggle('open');
       });
     });
+    // 首次渲染后刷新进场动画
+    document.querySelectorAll('.cat .reveal').forEach(function(el){ el.classList.add('is-in'); });
+    firstRender = false;
   }
 
-  var root=document.documentElement;
-  var saved=localStorage.getItem('mcfactor-theme');
-  if(saved==='light'||saved==='dark'){root.setAttribute('data-theme',saved);}
-  function syncBtn(){
-    var dark=root.getAttribute('data-theme')==='dark';
-    var btn=document.getElementById('theme-toggle');
-    if(btn){btn.textContent=dark?'切换浅色':'切换暗色';}
+  /* ---------- 交互 ---------- */
+  function syncThemeLabel(){
+    var dark = root.getAttribute('data-theme') === 'dark';
+    var btn = document.getElementById('theme-toggle');
+    if(btn){ btn.setAttribute('aria-label', dark ? '切换到浅色主题' : '切换到深色主题'); }
   }
-  document.addEventListener('DOMContentLoaded',function(){
-    render();
-    syncBtn();
-    document.getElementById('theme-toggle').addEventListener('click',function(){
-      var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
-      root.setAttribute('data-theme',next);
-      localStorage.setItem('mcfactor-theme',next);
-      syncBtn();
-    });
+  document.getElementById('theme-toggle').addEventListener('click', function(){
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try{ localStorage.setItem('mcfactor-theme', next); }catch(e){}
+    syncThemeLabel();
   });
+
+  var ticking = false;
+  function onScroll(){
+    var top = window.scrollY || doc.scrollTop;
+    var max = doc.scrollHeight - window.innerHeight;
+    if(nav){ nav.classList.toggle('scrolled', top > 8); }
+    if(bar){ bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(top / max, 1) : 0) + ')'; }
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if(!ticking){ ticking = true; window.requestAnimationFrame(onScroll); }
+  }, {passive:true});
+
+  var items = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          en.target.classList.add('is-in');
+          io.unobserve(en.target);
+        }
+      });
+    }, {threshold:0.1, rootMargin:'0px 0px -6% 0px'});
+    items.forEach(function(el, i){
+      el.style.transitionDelay = Math.min(i * 70, 320) + 'ms';
+      io.observe(el);
+    });
+  }else{
+    items.forEach(function(el){ el.classList.add('is-in'); });
+  }
+
+  // 兜底：保证首屏内容一定显示
+  setTimeout(function(){
+    [].forEach.call(items, function(el){
+      var r = el.getBoundingClientRect();
+      if(r.top < window.innerHeight && r.bottom > 0){ el.classList.add('is-in'); }
+    });
+  }, 1200);
+
+  var q = document.getElementById('q');
+  q.addEventListener('input', function(){ render(q.value); });
+
+  render('');
+  syncThemeLabel();
+  onScroll();
 })();
 </script>
-
 </body>
 </html>
